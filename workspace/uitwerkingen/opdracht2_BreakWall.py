@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Pick & place: de muur uit opdracht1_BuildWall.py afbreken en de stenen terugleggen
+Pick & place: de muur uit opdracht2_BuildWall.py afbreken en de stenen terugleggen
 op hun oorspronkelijke plek in het 5 x 5 voorraadraster.
 
 De stenen worden in omgekeerde bouwvolgorde van de muur gepakt (laatst geplaatst eerst,
 dus van boven naar beneden). Steen k van de muur gaat terug naar rasterpositie k,
-waar hij tijdens het bouwen vandaan kwam. Alle parameters komen uit opdracht1_BuildWall.py.
+waar hij tijdens het bouwen vandaan kwam. Alle parameters komen uit opdracht2_BuildWall.py.
 """
 
 import os
@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # allow running this file directly
 
 import config
-from opdracht1_BuildWall import (
+from opdracht2_BuildWall import (
     APPROACH_HEIGHT,
     MAX_BRICKS,
     SAFE_Z,
