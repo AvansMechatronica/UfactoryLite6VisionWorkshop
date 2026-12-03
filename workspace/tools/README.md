@@ -29,6 +29,15 @@ Kalibreert het werkvlak aan de hand van vier markers:
 
 Instellingen: `ROBOT_IP` en `CAMERA_INDEX` in `config.py`.
 
+### `calibrate_position.py`
+
+Uitgeklede variant van `calibrate_workspace.py`, zonder camera en zonder opslaan. Handig om losse posities te bepalen, bijvoorbeeld de twee tray-kalibratiepunten (`TRAY_CAL_TOP_LEFT` / `TRAY_CAL_BOTTOM_RIGHT`) in `opdracht2_BuildWall.py`. De robot gaat in mode 2, zodat je het kalibratiegereedschap met de hand kunt bewegen. Ook hier verschijnt een waarschuwing als het gereedschap niet loodrecht staat (roll/pitch wijken meer dan 2° af van 180°/0°).
+
+| Toets | Actie |
+|-------|-------|
+| `spatie` | Huidige positie tonen (X, Y, Z, roll, pitch, yaw, plus `(x, y, z)` om te kopiëren) en controle op loodrecht |
+| `q` | Afsluiten |
+
 ## Camera
 
 ### `captureImage.py`
