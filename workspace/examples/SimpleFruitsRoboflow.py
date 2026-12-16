@@ -11,7 +11,7 @@ from libraries.vision.usbCamera import camera_from_config  # same camera setting
 from roboflow import Roboflow
 import cv2
 
-rf = Roboflow(api_key="K3sks4IiHf1jC7nMw6YN")
+rf = Roboflow(api_key="FWrhHgBCBXLYHjKI5Pql")
 project = rf.workspace().project("simplefruits")
 model = project.version(1).model
 

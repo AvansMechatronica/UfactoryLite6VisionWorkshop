@@ -17,5 +17,4 @@
 *.STL binary
 *.vsdx binary
 *.pt binary
-*.onnx binary
 *.pptx binary

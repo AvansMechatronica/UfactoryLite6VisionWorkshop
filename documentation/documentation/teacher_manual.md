@@ -17,10 +17,10 @@ Deze pagina is een leidraad voor practicumbegeleiders bij de workshop Vision Dri
 | Objecten | Stenen 24x12x12 mm voor opdracht 1; kubussen en cilinders in rood en blauw voor opdracht 2, zie `support/objects` |
 | Software | Python 3.12, VS Code, `pip install -r requirements.txt` in `workspace` |
 | Vacuümgripper (opdracht 3) | Lite 6 vacuümgripper; wordt aangestuurd als de klemgripper (`vacuum_on` = `gripper_close`) |
-| Fruitmodel (opdracht 3) | `SimpleFruitsv1iyolov5pytorch-simplified.onnx` in `workspace/examples/support` (staat niet in git; zelf verspreiden) |
+| Fruitmodel (opdracht 3) | `SimpleFruitsv1iyolov5pytorch.pt` in `workspace/examples/support` (staat niet in git; zelf verspreiden) |
 | Fruit (opdracht 3) | Appels, bananen en sinaasappels; test vooraf of het model jouw (nep)fruit herkent |
 
-Controleer vooraf op elke laptop dat `python -m unittest discover -s tests` (in de map `workspace`) slaagt. Dan zijn Python, OpenCV en de bibliotheek in orde, zonder dat robot of camera nodig zijn.
+Controleer vooraf op elke laptop dat `python -m unittest discover -s tests` (in de map `workspace`) slaagt. Installeer daarvoor ook `requirements-ml.txt` als het fruitmodel aanwezig is. Dan zijn Python, OpenCV en de bibliotheek in orde, zonder dat robot of camera nodig zijn.
 
 ## Opbouw van de workshop
 

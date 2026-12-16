@@ -4,7 +4,7 @@ UITWERKING opdracht 3: Part Picking met AI, variant met het .pt-netwerk
 Hetzelfde programma als opdracht3_FruitPickAndPlace.py (zie daar de instellingen bovenin),
 maar de fruitherkenning gebruikt FruitDetectorTorch: het YOLOv5-model als PyTorch-bestand (.pt).
 Nodig: pip install -r requirements-ml.txt en SimpleFruitsv1iyolov5pytorch.pt in examples/support
-(FRUIT_MODEL_PT_FILE in config.py). De eerste keer wordt YOLOv5 van GitHub gedownload.
+(FRUIT_MODEL_FILE in config.py). De eerste keer wordt YOLOv5 van GitHub gedownload.
 
 Start vanuit de map workspace:
     python uitwerkingen/opdracht3_FruitPickAndPlace_pt.py

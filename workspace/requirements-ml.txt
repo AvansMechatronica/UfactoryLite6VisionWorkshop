@@ -1,5 +1,5 @@
-# Extra pakketten voor de fruitherkenning (examples/SimpleFruits*.py).
-# Deze voorbeelden zijn nog niet getest. Installeren: pip install -r requirements-ml.txt
+# Extra pakketten voor lokale PyTorch-fruitherkenning en de Roboflow-variant.
+# Installeren: pip install -r requirements-ml.txt
 -r requirements.txt
 torch
 ultralytics

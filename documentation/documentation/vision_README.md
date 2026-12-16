@@ -139,7 +139,7 @@ status, pose, obj_type, obj_color, im_draw = detector.extract_object_with_hsv(im
 
 ## FruitDetector.py
 
-Herkent fruit met het YOLOv5-model `simplefruits` (klassen `apple`, `banana` en `orange`). Het model draait als ONNX-bestand met OpenCV (`cv2.dnn`), dus PyTorch is niet nodig. Het modelbestand staat niet in git; het pad staat in `FRUIT_MODEL_FILE` in `config.py`.
+Herkent fruit met het YOLOv5-model `simplefruits` (klassen `apple`, `banana` en `orange`) als PyTorch-model. Het modelbestand staat niet in git; het pad staat in `FRUIT_MODEL_FILE` in `config.py`. Installeer `requirements-ml.txt`; bij de eerste start wordt YOLOv5 via `torch.hub` gedownload.
 
 ### `FruitDetector(model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416)`
 
@@ -153,8 +153,8 @@ Er zijn drie varianten met dezelfde methoden; alleen de manier van herkennen ver
 
 | Klasse | Model | Nodig |
 |--------|-------|-------|
-| `FruitDetector` | ONNX-bestand (`FRUIT_MODEL_FILE`) met OpenCV | Alleen `requirements.txt` |
-| `FruitDetectorTorch(model_file=None, conf_threshold=0.5, ...)` | PyTorch-bestand `.pt` (`FRUIT_MODEL_PT_FILE`) via YOLOv5 en `torch.hub` | `requirements-ml.txt`; de eerste keer internet |
+| `FruitDetector` | PyTorch-bestand `.pt` (`FRUIT_MODEL_FILE`) via YOLOv5 en `torch.hub` | `requirements-ml.txt`; de eerste keer internet |
+| `FruitDetectorTorch(model_file=None, conf_threshold=0.5, ...)` | Compatibiliteitsalias voor `FruitDetector` | `requirements-ml.txt`; de eerste keer internet |
 | `FruitDetectorRoboflow(api_key=None, project=None, version=None, conf_threshold=0.5)` | Roboflow-webservice (`ROBOFLOW_*` in `config.py`) | `requirements-ml.txt` en internet |
 
 Een `Detection` heeft de velden `label` (`"apple"`, `"banana"` of `"orange"`), `confidence` (0 tot 1), `box` (`x1, y1, x2, y2` in camerapixels), `center` (`x, y` in camerapixels) en `workspace_pos` (`x_rel, y_rel`, direct te gebruiken in `Workspace.to_robot(*detectie.workspace_pos)`).

@@ -84,4 +84,4 @@ Uitleg-voorbeeld met `pytransform3d` en `ikpy`: transformaties tussen wereld, vo
 | Bestand | Beschrijving |
 |---------|--------------|
 | `cam_intrinsics.yaml` | Cameraparameters (intrinsics); dezelfde waarden staan in `workspace\camera_intrinsics.json`, dat wordt gebruikt voor lenscorrectie (`UNDISTORT` in `config.py`) |
-| `support\` | Plaats hier het getrainde YOLOv5-model (`.pt` en `.onnx`) voor de fruitherkenning; deze bestanden staan niet in git. `FruitDetectorTest.py` en opdracht 3 gebruiken het `.onnx`-bestand |
+| `support\` | Plaats hier het getrainde YOLOv5-model `SimpleFruitsv1iyolov5pytorch.pt` voor de fruitherkenning; dit bestand staat niet in git. `FruitDetectorTest.py` en opdracht 3 gebruiken dit model |

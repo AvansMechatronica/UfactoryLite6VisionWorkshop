@@ -54,7 +54,7 @@ vacuum_stop(robot)  # aan het einde van je programma
 ```
 
 ### Modelbestand
-Het model staat niet in de repository, omdat het bestand te groot is. Je begeleider geeft je het bestand `SimpleFruitsv1iyolov5pytorch-simplified.onnx`. Zet het in de map `workspace/examples/support`. Het pad staat in `FRUIT_MODEL_FILE` in `workspace/config.py`.
+Het model staat niet in de repository, omdat het bestand te groot is. Je begeleider geeft je het bestand `SimpleFruitsv1iyolov5pytorch.pt`. Zet het in de map `workspace/examples/support`. Het pad staat in `FRUIT_MODEL_FILE` in `workspace/config.py`. Installeer ook `requirements-ml.txt`; bij de eerste start wordt YOLOv5 via `torch.hub` gedownload.
 
 ### Werkvlak kalibreren met de zuignap
 De hoogtes in `workspace.json` horen bij het gereedschap waarmee je hebt gekalibreerd. De zuignap is anders van lengte dan de kalibratietool in de klemgripper. Kalibreer het werkvlak daarom opnieuw met `calibrate_workspace.py`, en wijs de markers nu aan met het midden van de zuignap. Dan geeft `workspace.to_robot()` direct de hoogte waarop de zuignap het papier raakt.

@@ -7,7 +7,10 @@ Run from the workspace folder:
 import math
 import os
 import sys
+import tempfile
+import types
 import unittest
+from unittest.mock import Mock, patch
 
 WORKSPACE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, WORKSPACE_DIR)
@@ -152,21 +155,25 @@ class TestTransformFunctions(unittest.TestCase):
 
 
 class TestFruitDetector(unittest.TestCase):
-    def test_decode_maps_back_to_camera_pixels(self):
-        from libraries.vision.FruitDetector import decode_yolov5, letterbox
-        img = np.zeros((480, 640, 3), np.uint8)
-        _, scale, pad = letterbox(img, 416)
-        # One strong "banana" at camera pixel (320, 240), 100x50 pixels, plus a weak box that must be dropped
-        cx, cy = 320 * scale + pad[0], 240 * scale + pad[1]
-        output = np.array([[cx, cy, 100 * scale, 50 * scale, 0.9, 0.1, 0.95, 0.1],
-                           [100.0, 100.0, 20.0, 20.0, 0.2, 0.9, 0.1, 0.1]], np.float32)
-        detections = decode_yolov5(output, scale, pad, conf_threshold=0.5)
-        self.assertEqual(len(detections), 1)
-        d = detections[0]
-        self.assertEqual(d.label, "banana")
-        self.assertAlmostEqual(d.center[0], 320, delta=0.5)
-        self.assertAlmostEqual(d.center[1], 240, delta=0.5)
-        self.assertAlmostEqual(d.box[2] - d.box[0], 100, delta=0.5)
+    def test_loads_pt_model_and_converts_detections(self):
+        from libraries.vision.FruitDetector import FruitDetector
+        model = Mock()
+        model.names = ["apple", "banana", "orange"]
+        model.return_value.xyxy = [Mock()]
+        model.return_value.xyxy[0].tolist.return_value = [[10, 20, 30, 40, 0.9, 1]]
+        load = Mock(return_value=model)
+        torch = types.SimpleNamespace(hub=types.SimpleNamespace(load=load))
+
+        with tempfile.NamedTemporaryFile() as model_file:
+            with patch.dict(sys.modules, {"torch": torch}):
+                detector = FruitDetector(model_file.name, conf_threshold=0.6, nms_threshold=0.4)
+                detections = detector.detect(np.zeros((50, 50, 3), np.uint8))
+
+        load.assert_called_once_with("ultralytics/yolov5", "custom", path=model_file.name)
+        self.assertEqual(model.conf, 0.6)
+        self.assertEqual(model.iou, 0.4)
+        self.assertEqual(detections[0].label, "banana")
+        self.assertEqual(detections[0].center, (20, 30))
 
     def test_marker_centers_map_to_workspace_corners(self):
         from libraries.vision.FruitDetector import image_to_workspace
@@ -194,6 +201,10 @@ class TestFruitDetector(unittest.TestCase):
         import config
         if not os.path.isfile(config.FRUIT_MODEL_FILE):
             self.skipTest("fruit model not present (not in git)")
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("PyTorch not installed (install requirements-ml.txt)")
         from libraries.vision.FruitDetector import FruitDetector
         detections = FruitDetector().detect(load_image(TEST_IMAGES[0]))
         self.assertIsInstance(detections, list)

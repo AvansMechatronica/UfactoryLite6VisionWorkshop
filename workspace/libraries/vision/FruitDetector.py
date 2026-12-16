@@ -2,10 +2,10 @@
 Fruit detection with the YOLOv5 "simplefruits" model (classes: apple, banana, orange).
 
 Three detectors with the same methods (detect, detect_in_workspace, detect_workspace_image):
-- FruitDetector:          ONNX file with OpenCV (cv2.dnn); no PyTorch and no internet needed
-- FruitDetectorTorch:     .pt file with PyTorch / YOLOv5 (torch.hub; internet needed the first time)
+- FruitDetector:          .pt file with PyTorch / YOLOv5 (torch.hub; internet needed the first time)
+- FruitDetectorTorch:     backwards-compatible alias for FruitDetector
 - FruitDetectorRoboflow:  the Roboflow web service (internet needed for every image)
-The model files are not in git; see FRUIT_MODEL_FILE and FRUIT_MODEL_PT_FILE in config.py.
+The model file is not in git; see FRUIT_MODEL_FILE in config.py.
 """
 import os
 from dataclasses import dataclass
@@ -35,52 +35,6 @@ class Detection:
         return text
 
 
-def letterbox(img, size):
-    """Scale img to fit in a size x size square (keeping its aspect ratio) and pad with grey."""
-    h, w = img.shape[:2]
-    scale = min(size / w, size / h)
-    new_w, new_h = int(round(w * scale)), int(round(h * scale))
-    pad_x, pad_y = (size - new_w) // 2, (size - new_h) // 2
-    canvas = np.full((size, size, 3), 114, np.uint8)
-    canvas[pad_y:pad_y + new_h, pad_x:pad_x + new_w] = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
-    return canvas, scale, (pad_x, pad_y)
-
-
-def decode_yolov5(output, scale, pad, conf_threshold=0.5, nms_threshold=0.45, classes=FRUIT_CLASSES):
-    """
-    Convert the raw YOLOv5 output to a list of Detection objects.
-
-    :param output: array (N, 5 + number of classes): cx, cy, w, h, objectness, class scores
-                   (pixels of the letterboxed network input)
-    :param scale: scale factor used by letterbox()
-    :param pad: (pad_x, pad_y) used by letterbox()
-    """
-    output = np.asarray(output, dtype=np.float32).reshape(-1, 5 + len(classes))
-    class_ids = np.argmax(output[:, 5:], axis=1)
-    scores = output[:, 4] * output[np.arange(len(output)), 5 + class_ids]
-    keep = scores >= conf_threshold
-    output, class_ids, scores = output[keep], class_ids[keep], scores[keep]
-    if len(output) == 0:
-        return []
-
-    # Box in camera pixels
-    cx = (output[:, 0] - pad[0]) / scale
-    cy = (output[:, 1] - pad[1]) / scale
-    w = output[:, 2] / scale
-    h = output[:, 3] / scale
-    boxes_xywh = np.stack([cx - w / 2, cy - h / 2, w, h], axis=1)
-
-    indices = cv2.dnn.NMSBoxes(boxes_xywh.tolist(), scores.tolist(), conf_threshold, nms_threshold)
-    detections = []
-    for i in np.array(indices).flatten():
-        x, y, bw, bh = boxes_xywh[i]
-        detections.append(Detection(label=classes[class_ids[i]], confidence=float(scores[i]),
-                                    box=(float(x), float(y), float(x + bw), float(y + bh)),
-                                    center=(float(cx[i]), float(cy[i]))))
-    detections.sort(key=lambda d: d.confidence, reverse=True)
-    return detections
-
-
 class FruitDetector:
     """
     Detect fruit in a camera image.
@@ -91,30 +45,32 @@ class FruitDetector:
         detections = detector.detect_workspace_image(im_work)       # on the extracted workspace image
     """
 
-    def __init__(self, model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416,
-                 classes=FRUIT_CLASSES):
+    def __init__(self, model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416):
         if model_file is None:
             import config
             model_file = config.FRUIT_MODEL_FILE
         if not os.path.isfile(model_file):
             raise FileNotFoundError(
                 f"Fruit model not found: {model_file}\n"
-                "Put SimpleFruitsv1iyolov5pytorch-simplified.onnx in workspace/examples/support "
+                "Put SimpleFruitsv1iyolov5pytorch.pt in workspace/examples/support "
                 "(or change FRUIT_MODEL_FILE in config.py).")
-        self.net = cv2.dnn.readNetFromONNX(model_file)
+        import torch
+        self.model = torch.hub.load('ultralytics/yolov5', 'custom', path=model_file)
+        self.model.conf = conf_threshold
+        self.model.iou = nms_threshold
         self.conf_threshold = conf_threshold
-        self.nms_threshold = nms_threshold
         self.input_size = input_size
-        self.classes = classes
+        self.classes = self.model.names
 
     def detect(self, img):
         """Detect fruit in a BGR camera image. Returns a list of Detection, best first."""
-        canvas, scale, pad = letterbox(img, self.input_size)
-        blob = cv2.dnn.blobFromImage(canvas, scalefactor=1 / 255.0, size=(self.input_size, self.input_size),
-                                     swapRB=True, crop=False)
-        self.net.setInput(blob)
-        output = self.net.forward()
-        return decode_yolov5(output[0], scale, pad, self.conf_threshold, self.nms_threshold, self.classes)
+        results = self.model(img[:, :, ::-1].copy(), size=self.input_size)
+        detections = []
+        for x1, y1, x2, y2, conf, cls in results.xyxy[0].tolist():
+            detections.append(Detection(label=self.classes[int(cls)], confidence=float(conf),
+                                        box=(x1, y1, x2, y2), center=((x1 + x2) / 2, (y1 + y2) / 2)))
+        detections.sort(key=lambda d: d.confidence, reverse=True)
+        return detections
 
     def detect_in_workspace(self, img, workspace_ratio=1.0):
         """
@@ -181,36 +137,8 @@ def draw_detections(img, detections):
 
 class FruitDetectorTorch(FruitDetector):
     """
-    Same as FruitDetector, but runs the .pt model with PyTorch (YOLOv5 via torch.hub).
-    Needs: pip install -r requirements-ml.txt. The first time YOLOv5 is downloaded from GitHub.
+    Backwards-compatible name for FruitDetector.
     """
-
-    def __init__(self, model_file=None, conf_threshold=0.5, nms_threshold=0.45, input_size=416):
-        import torch
-        if model_file is None:
-            import config
-            model_file = config.FRUIT_MODEL_PT_FILE
-        if not os.path.isfile(model_file):
-            raise FileNotFoundError(
-                f"Fruit model not found: {model_file}\n"
-                "Put SimpleFruitsv1iyolov5pytorch.pt in workspace/examples/support "
-                "(or change FRUIT_MODEL_PT_FILE in config.py).")
-        self.model = torch.hub.load('ultralytics/yolov5', 'custom', path=model_file)
-        self.model.conf = conf_threshold
-        self.model.iou = nms_threshold
-        self.conf_threshold = conf_threshold
-        self.input_size = input_size
-        self.classes = self.model.names
-
-    def detect(self, img):
-        """Detect fruit in a BGR camera image. Returns a list of Detection, best first."""
-        results = self.model(img[:, :, ::-1].copy(), size=self.input_size)  # YOLOv5 expects RGB
-        detections = []
-        for x1, y1, x2, y2, conf, cls in results.xyxy[0].tolist():
-            detections.append(Detection(label=self.classes[int(cls)], confidence=float(conf),
-                                        box=(x1, y1, x2, y2), center=((x1 + x2) / 2, (y1 + y2) / 2)))
-        detections.sort(key=lambda d: d.confidence, reverse=True)
-        return detections
 
 
 class FruitDetectorRoboflow(FruitDetector):
